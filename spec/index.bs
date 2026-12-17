@@ -1265,6 +1265,15 @@ or failure.
         1. If |login_url| or |accounts_url| is failure, set |config| to failure.
     1. Wait for |config| to be set.
     1. If |config| is failure, return failure.
+    1. If |config|["{{IdentityProviderAPIConfig/branding}}"] is present and
+        |config|["{{IdentityProviderAPIConfig/branding}}"]["{{IdentityProviderBranding/icons}}"]
+        is present:
+        1. For each |icon| in
+            |config|["{{IdentityProviderAPIConfig/branding}}"]["{{IdentityProviderBranding/icons}}"]:
+            1. Let |iconUrl| be the result of running [=parse url=] given
+                |icon|["{{IdentityProviderIcon/url}}"], |globalObject|, and |configUrl|.
+            1. If |iconUrl| is not failure, set |icon|["{{IdentityProviderIcon/url}}"] to the
+                result of running the <a spec=url>URL serializer</a> on |iconUrl|.
     1. If |skipWellKnown| is true, return |config|.
     1. Wait for |wellKnown| to be set.
     1. If |wellKnown| is failure, return failure.
@@ -2187,11 +2196,12 @@ The {{IdentityProviderWellKnown}} JSON object has the following semantics:
     :   <dfn>login_url</dfn>
     ::  A URL that points to the same location as the {{IdentityProviderAPIConfig/login_url}} in [[#idp-api-config-file]]s.
     :   <dfn>branding</dfn>
-    ::  Optional fallback {{IdentityProviderBranding}} options, used when
-        {{IdentityProviderAPIConfig/branding}} is omitted from [[#idp-api-config-file]]s
-        (see [[#idp-api-branding]]). Note: because the [=well-known file=] is skipped when the
-        [=RP=] and [=IDP=] are [=same site=], [=IDPs=] serving [=same site=] [=RPs=] should also
-        specify {{IdentityProviderAPIConfig/branding}} in the [=config file=].
+    ::  Optional {{IdentityProviderBranding}} options (see [[#idp-api-branding]]). This allows
+        the [=user agent=] to access the [=IDP=]'s branding preferences without fetching the
+        [=config file=], and serves as a fallback when {{IdentityProviderAPIConfig/branding}} is
+        omitted from the [=config file=]. Note: because the [=well-known file=] is skipped when
+        the [=RP=] and [=IDP=] are [=same site=], [=IDPs=] serving [=same site=] [=RPs=] should
+        also specify {{IdentityProviderAPIConfig/branding}} in the [=config file=].
 </dl>
 
 Either {{IdentityProviderWellKnown/provider_urls}} or both
@@ -2242,7 +2252,7 @@ The {{IdentityProviderAPIConfig}} object's members have the following semantics:
     ::  A URL that points to an HTTP API that complies with the [[#idp-api-disconnect-endpoint]]
         API.
     :   <dfn>branding</dfn>
-    ::  A set of {{IdentityProviderBranding}} options.
+    ::  A set of {{IdentityProviderBranding}} options (see [[#idp-api-branding]]).
     :   <dfn>supports_use_other_account</dfn>
     ::  A boolean determining whether the user should be shown the possibility to log into a different account even if they are already logged in. Only used in active mode calls.
     :   <dfn>account_label</dfn>
@@ -2256,6 +2266,29 @@ The {{IdentityProviderAPIConfig}} object's members have the following semantics:
     :   <dfn>client_metadata_endpoint</dfn>
     ::  A URL that points to an HTTP API that complies with the [[#idp-api-client-id-metadata-endpoint]] API.
 </dl>
+</div>
+
+For example:
+
+<div class=example>
+```json
+{
+  "accounts_endpoint": "/accounts",
+  "client_metadata_endpoint": "/metadata",
+  "id_assertion_endpoint": "/assertion",
+  "disconnect_endpoint": "/disconnect",
+  "login_url": "/login",
+  "branding": {
+    "background_color": "green",
+    "color": "#FFEEAA",
+    "icons": [{
+      "url": "https://idp.example/icon.ico",
+      "size": 25
+    }],
+    "name": "IDP Example"
+  }
+}
+```
 </div>
 
 ### Branding ### {#idp-api-branding}
@@ -2292,7 +2325,10 @@ The {{IdentityProviderIcon}} has members with the following semantics:
     :   <dfn>url</dfn>
     ::  The url pointing to the icon image, which must be square and single resolution
         (not a multi-resolution .ico). The icon needs to comply with the
-        [maskable](https://www.w3.org/TR/appmanifest/#icon-masks) specification.
+        [maskable](https://www.w3.org/TR/appmanifest/#icon-masks) specification. A relative URL
+        is resolved against the URL of the file in which the {{IdentityProviderBranding}}
+        appears (the [=config file=] URL when specified in {{IdentityProviderAPIConfig}}, or the
+        [=well-known file=] URL when specified in {{IdentityProviderWellKnown}}).
     :   <dfn>size</dfn>
     ::  The width/height of the square icon. The size may be omitted if the icon is in a vector
         graphic format (like SVG).
@@ -2304,29 +2340,6 @@ all, trim the icon and show a square portion of it, or even transform it into a 
 that.
 
 The {{IdentityProviderBranding/color}} is a subset of CSS <<color>> syntax, namely <<hex-color>>s, ''hsl()''s, ''rgb()''s and <<named-color>>.
-
-For example:
-
-<div class=example>
-```json
-{
-  "accounts_endpoint": "/accounts",
-  "client_metadata_endpoint": "/metadata",
-  "id_assertion_endpoint": "/assertion",
-  "disconnect_endpoint": "/disconnect",
-  "login_url": "/login",
-  "branding": {
-    "background_color": "green",
-    "color": "#FFEEAA",
-    "icons": [{
-      "url": "https://idp.example/icon.ico",
-      "size": 25
-    }],
-    "name": "IDP Example"
-  }
-}
-```
-</div>
 
 <!-- ============================================================ -->
 ## Accounts endpoint ## {#idp-api-accounts-endpoint}
