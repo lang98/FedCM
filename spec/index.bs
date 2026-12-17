@@ -1735,7 +1735,7 @@ and a |globalObject|, run the following steps. This returns a boolean.
                 Any other string is ignored for forwards compatibility.
             1. If |metadata| is not failure and |metadata|["{{IdentityProviderClientMetadata/icons}}"]
                 is defined, the user agent MAY use |metadata|["{{IdentityProviderClientMetadata/icons}}"]
-                to display an [=RP=] icon over a browser-chosen icon (e.g., a favicon) in the
+                to display an [=RP=] icon in place of a browser-chosen icon (e.g., a favicon) in the
                 verification screen.
             1. The user agent MAY use the
                 {{IdentityCredentialRequestOptions/context}} and |provider|'s
@@ -1797,6 +1797,12 @@ an {{IdentityProviderRequestOptions}} |provider|, run the following steps. This 
         1. [=converted to an IDL value|Convert=] |json| to an {{IdentityProviderClientMetadata}},
             and store the result in |metadata|.
         1. If one of the previous two steps threw an exception, set |metadata| to failure.
+
+            Issue: Because {{IdentityProviderIcon/url}} is required on {{IdentityProviderIcon}},
+            a malformed entry in {{IdentityProviderClientMetadata/icons}} currently causes the
+            entire {{IdentityProviderClientMetadata}} conversion to fail (matching
+            {{IdentityProviderBranding/icons}}). Consider ignoring malformed icon entries instead
+            of failing the entire metadata conversion.
     1. Wait until |metadata| is set.
     1. Return |metadata|.
 </div>
@@ -2450,7 +2456,7 @@ The {{IdentityProviderClientMetadata}} object's members have the following seman
     :   <dfn>terms_of_service_url</dfn>
     ::  A link to the [=RP=]'s Terms of Service.
     :   <dfn>icons</dfn>
-    ::  An optional list of {{IdentityProviderIcon}} objects for the [=RP=], which will be used to display over a browser-chosen icon (e.g., a favicon) in the verification screen.
+    ::  An optional list of {{IdentityProviderIcon}} objects for the [=RP=], which may be displayed in place of a browser-chosen icon (e.g., a favicon) in the verification screen.
 </dl>
 
 For example:
