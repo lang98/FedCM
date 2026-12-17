@@ -1284,8 +1284,19 @@ or failure.
         1. If |allowed_config_url| is not [=url/equal=] to |configUrl|, return failure.
     1. If |config|["{{IdentityProviderAPIConfig/branding}}"] is not present and
         |wellKnown|["{{IdentityProviderWellKnown/branding}}"] is present:
-        1. Set |config|["{{IdentityProviderAPIConfig/branding}}"] to
-            |wellKnown|["{{IdentityProviderWellKnown/branding}}"].
+        1. Let |branding| be |wellKnown|["{{IdentityProviderWellKnown/branding}}"].
+        1. If |branding|["{{IdentityProviderBranding/icons}}"] is present:
+            1. For each |icon| in |branding|["{{IdentityProviderBranding/icons}}"]:
+                1. Let |iconUrl| be the result of running [=parse url=] given
+                    |icon|["{{IdentityProviderIcon/url}}"], |globalObject|, and |rootUrl|.
+                1. If |iconUrl| is not failure, set |icon|["{{IdentityProviderIcon/url}}"] to
+                    the result of running the <a spec=url>URL serializer</a> on |iconUrl|.
+        1. Set |config|["{{IdentityProviderAPIConfig/branding}}"] to |branding|.
+
+        Note: Because the [=well-known file=] is not fetched when |skipWellKnown| is true (i.e., when
+            the [=RP=] and [=IDP=] are [=same site=]), this fallback applies only when the
+            [=well-known file=] is fetched. [=IDPs=] serving [=same site=] [=RPs=] should also
+            specify {{IdentityProviderAPIConfig/branding}} in the [=config file=].
     1. Return |config|.
 
 </div>
@@ -2186,6 +2197,8 @@ then both {{IdentityProviderWellKnown/accounts_endpoint}} and {{IdentityProvider
 are required.
 
 The {{IdentityProviderWellKnown/branding}} member allows the [=user agent=] to access the [=IDP=]'s branding preferences without fetching the [=config file=].
+
+Note: Because the [=well-known file=] is skipped when the [=RP=] and [=IDP=] are [=same site=], [=IDPs=] serving [=same site=] [=RPs=] should also specify {{IdentityProviderAPIConfig/branding}} in the [=config file=].
 
 For example:
 
